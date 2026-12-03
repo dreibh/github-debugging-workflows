@@ -50,6 +50,7 @@ jobs:
           release: "15.1"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
+            # ###### Prepare environment ####################################
             pkg update
             pkg install -y bash curl git sudo tailscale
 
@@ -107,8 +108,8 @@ jobs:
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
             sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-            # Install System-Tools' build dependencies:
-            pkg install -y bash cmake figlet getopt gettext gcc git gmake joe sudo wget
+            # Install System-Tools' build and runtime dependencies:
+            pkg install -y bash bash cmake figlet getopt gettext gcc git gmake joe sudo wget
 
             # Build and install System-Tools:
             cd "${HOME_DIR}/src/system-tools"

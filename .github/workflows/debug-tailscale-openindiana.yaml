@@ -57,6 +57,8 @@ jobs:
           nat: |
             "2222": "22"
           prepare: |
+            # ###### Prepare environment ####################################
+            set -eu
             pkg refresh --full
             pkg install --accept \
                shell/bash \
@@ -65,9 +67,12 @@ jobs:
                security/sudo
 
           run: |
+            # ###### Connect runner to your Tailnet #########################
             set -eu
 
-            # 1. Create 'runner' user:
+            # Tailscale is already set up by tailscale/github-action!
+
+            # Create 'runner' user:
             if ! id runner >/dev/null 2>&1; then
                if [ -d /home/runner ]; then
                   useradd -d /home/runner -s /usr/bin/bash -g staff runner
@@ -77,7 +82,8 @@ jobs:
                echo "runner ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
             fi
 
-            # 2. Setup SSH keys for the GitHub user:
+            # ###### Enable SSH daemon ######################################
+            # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             HOME_DIR="/export/home/runner"
             [ ! -d "${HOME_DIR}" ] && HOME_DIR="/home/runner"
@@ -88,46 +94,33 @@ jobs:
             chmod 600 "${HOME_DIR}/.ssh/authorized_keys"
             chown -R runner:staff "${HOME_DIR}"
 
-            # Ensure OpenIndiana sshd allows PubkeyAuthentication cleanly
+            # Enable and start SSH service:
             svcadm restart svc:/network/ssh:default || true
 
-            # 3. Enable and restart SSH service (illumos SMF):
-            svcadm restart svc:/network/ssh:default || true
+            # ###### Install System-Tools and configure environment #########
 
-            # 4. Clone repositories
+            # Clone repository of System-Tools:
             mkdir -p /home/runner/src
             chown -R runner:staff /home/runner/src
             cd /home/runner/src
-            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
-            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
-            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
-            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
-            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
-            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
-            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
-            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
-            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
             sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-            # 5. Install System-Tools & Environment Settings:
+            # Install System-Tools' build and runtime dependencies:
             pkg install --accept \
                developer/build/cmake \
                developer/build/gnu-make \
                developer/gcc-14 \
                text/gnu-gettext \
                editor/joe \
-               web/wget \
-               text/figlet
+               web/wget
 
+            # Build and install System-Tools:
             cd /home/runner/src/system-tools
             sudo -u runner ./autogen.sh
             gmake install
 
+            # Configure System-Tools:
             mkdir -p /etc/system-info.d/
             cp /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
                /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
@@ -154,8 +147,29 @@ jobs:
             done
             EOF
 
-            # 6. Set a useful hostname:
+            # Set a useful hostname:
             Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "openindiana.github.test" || true
+
+            # ###### Clone repositories #####################################
+            # NOTE: Clone your repositories here!
+
+            mkdir -p /home/runner/src
+            chown -R runner:staff /home/runner/src
+            cd /home/runner/src
+            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
+            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
+            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
+            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
+            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
+            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
+            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
+            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
+            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
+
 
             # 7. Pause and keep alive for interactive SSH debugging:
             while true ; do

@@ -92,7 +92,7 @@ jobs:
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/system-tools
 
-          # Install System-Tools' build dependencies:
+          # Install System-Tools' build and runtime dependencies:
           brew install -y bash bash-completion@2 cmake figlet gnu-getopt gettext git htop joe make pwgen wget
 
           # Build and install System-Tools:

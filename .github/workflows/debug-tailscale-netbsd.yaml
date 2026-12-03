@@ -47,9 +47,11 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           REPO_NAME: ${{ github.event.repository.name }}
         with:
-          release: "11.0"
+          release: "11.1"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
+            # ###### Prepare environment ####################################
+            set -eu
             export PATH="/usr/pkg/bin:/usr/pkg/sbin:/sbin:/usr/sbin:$PATH"
             if ! command -v pkgin >/dev/null 2>&1; then
                /usr/sbin/pkg_add pkgin
@@ -66,10 +68,11 @@ jobs:
             pkgin -y install bash curl git sudo tailscale openssh mozilla-rootcerts
 
           run: |
+            # ###### Connect runner to your Tailnet #########################
             set -eu
             export PATH="/usr/pkg/bin:/usr/pkg/sbin:/sbin:/usr/sbin:$PATH"
 
-            # 1. Copy rc.d script, enable and start tailscaled:
+            # Start Tailscale daemon and connect inside NetBSD:
             if [ -f /usr/pkg/share/examples/rc.d/tailscaled ]; then
                cp /usr/pkg/share/examples/rc.d/tailscaled /etc/rc.d/tailscaled
                chmod 755 /etc/rc.d/tailscaled
@@ -81,7 +84,7 @@ jobs:
             TS_HOSTNAME="${REPO_NAME}-netbsd"
             tailscale up --authkey="${TAILSCALE_AUTHKEY}" --hostname="${TS_HOSTNAME}"
 
-            # 2. Create 'runner' user:
+            # Create 'runner' user:
             if ! user show runner >/dev/null 2>&1; then
                if [ -d /home/runner ]; then
                   useradd -s /usr/pkg/bin/bash -g wheel runner
@@ -91,7 +94,8 @@ jobs:
                echo "runner ALL=(ALL) NOPASSWD:ALL" >> /usr/pkg/etc/sudoers
             fi
 
-            # 3. Setup SSH keys for the GitHub user:
+            # ###### Enable SSH daemon ######################################
+            # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p /home/runner/.ssh
             curl -sL "https://github.com/${GITHUB_ACTOR}.keys" >> /home/runner/.ssh/authorized_keys
@@ -116,32 +120,24 @@ jobs:
             done
             echo "==========================================================================="
 
-            # 5. Clone repositories
+            # ###### Install System-Tools and configure environment #########
+
+            # Clone repository of System-Tools:
             mkdir -p /home/runner/src
             chown -R runner:wheel /home/runner/src
             cd /home/runner/src
-            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
-            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
-            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
-            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
-            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
-            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
-            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
-            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
-            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
             sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-            # 6. Install System-Tools & Environment Settings:
-            pkgin -y install bash cmake figlet gcc15 getopt gettext git gmake joe sudo wget
+            # Install System-Tools' build and runtime dependencies:
+            pkgin -y install bash cmake figlet gcc14 getopt gettext git gmake htop joe sudo wget
             cd /home/runner/src/system-tools
+
+            # Build and install System-Tools:
             sudo -u runner ./autogen.sh
             make install
 
+            # Configure System-Tools:
             mkdir -p /usr/pkg/etc/system-info.d/
             cp /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
                /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
@@ -169,28 +165,50 @@ jobs:
             done
             EOF
 
-            # 7. Set a useful hostname:
+            # Set a useful hostname:
             Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "netbsd.github.test" || true
 
-            # 8. Pre-install NetBSD packages via pkgin:
+            # ###### Clone repositories #####################################
+            # NOTE: Clone your repositories here!
+
+            mkdir -p /home/runner/src
+            chown -R runner:wheel /home/runner/src
+            cd /home/runner/src
+            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
+            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
+            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
+            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
+            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
+            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
+            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
+            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
+            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
+
+            # ###### Install custom packages ######################################
+            # NOTE: Install your build dependencies here!
+
             pkgin -y install libidn2 libiberty libmaxminddb
 
-            # pkgin -y install ghostscript GraphicsMagick pdf2svg
+            pkgin -y install ghostscript GraphicsMagick pdf2svg qpdf p5-PDF-API2
 
             pkgin -y install bison flex curl openssl
 
             pkgin -y install libinotify boost
             pkgin -y install mariadb-client libpqxx mongo-c-driver
 
-            # pkgin -y install qt6
+            pkgin -y install qt6
 
-            # pkgin -y install gimp p5-Image-ExifTool
+            pkgin -y install gimp p5-Image-ExifTool
 
             pkgin -y install gnutls nss
 
             pkgin -y install autoconf automake glib2 libtool pkgconf
 
-            # pkgin -y install pulseaudio
+            pkgin -y install pulseaudio
 
             pkgin -y install openssl jansson ldns libuv
 
@@ -202,7 +220,7 @@ jobs:
               pip install distro psutil
             '
 
-            # 9. Pause and keep alive for interactive SSH debugging:
+            # ###### Pause the runner for interactive SSH debugging #########
             while true ; do
                echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
                echo "Tailscale IPs: $(tailscale ip | xargs)"

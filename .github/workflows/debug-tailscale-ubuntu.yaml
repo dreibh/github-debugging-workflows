@@ -84,9 +84,9 @@ jobs:
           git clone https://dreibh@github.com/dreibh/system-tools
           git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-          # Install System-Tools' build dependencies:
+          # Install System-Tools' build and runtime dependencies:
           sudo apt-get update
-          sudo apt install -y bash-completion build-essential cmake figlet gettext git joe sudo
+          sudo apt install -y bash-completion build-essential cmake figlet gettext git htop joe sudo
 
           # Build and install System-Tools:
           cd ~/src/system-tools
