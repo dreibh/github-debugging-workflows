@@ -111,6 +111,8 @@ jobs:
                developer/build/cmake \
                developer/build/gnu-make \
                developer/gcc-14 \
+               diagnostic/htop \
+               shell/gnu-getopt \
                text/gnu-gettext \
                editor/joe \
                web/wget \

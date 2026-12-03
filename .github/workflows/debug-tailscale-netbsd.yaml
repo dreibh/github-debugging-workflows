@@ -193,6 +193,12 @@ jobs:
             # ###### Install custom packages ######################################
             # NOTE: Install your build dependencies here!
 
+            ftp -o /tmp/xbase.tar.xz https://cdn.netbsd.org/pub/NetBSD/NetBSD-11.1/amd64/binary/sets/xbase.tar.xz
+            ftp -o /tmp/xetc.tar.xz https://cdn.netbsd.org/pub/NetBSD/NetBSD-11.1/amd64/binary/sets/xetc.tar.xz
+            tar -xJpf /tmp/xbase.tar.xz -C /
+            tar -xJpf /tmp/xetc.tar.xz -C /
+            rm -f /tmp/xbase.tar.xz /tmp/xetc.tar.xz
+
             pkgin -y install libidn2 libiberty libmaxminddb
 
             pkgin -y install ghostscript GraphicsMagick pdf2svg qpdf p5-PDF-API2
