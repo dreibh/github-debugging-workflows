@@ -108,6 +108,9 @@ jobs:
             # ###### Install System-Tools and configure environment #########
 
             # Clone repository of System-Tools:
+            mkdir -p /home/runner/src
+            chown -R runner:wheel /home/runner/src
+            cd /home/runner/src
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
             sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
