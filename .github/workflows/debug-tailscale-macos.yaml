@@ -66,9 +66,9 @@ jobs:
           curl -sL "https://github.com/${{ github.actor }}.keys" >> /Users/runner/.ssh/authorized_keys
           chmod 700 /Users/runner/.ssh
           chmod 600 /Users/runner/.ssh/authorized_keys
-          # sudo chown -R runner:staff /Users/runner/.ssh
+          sudo chown -R runner:staff /Users/runner/.ssh
 
-          # Start the standard SSH service (macOS Remote Login)
+          # Start the standard SSH service (macOS Remote Login):
           sudo systemsetup -f -setremotelogin on
 
           echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
