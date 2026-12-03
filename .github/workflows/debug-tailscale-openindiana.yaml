@@ -170,8 +170,10 @@ jobs:
             sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
             sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
 
+            # ###### Install custom packages ######################################
+            # NOTE: Install your build dependencies here!
 
-            # 7. Pause and keep alive for interactive SSH debugging:
+            # ###### Pause the runner for interactive SSH debugging #########
             while true ; do
                echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
                echo "Connect via SSH using:"
