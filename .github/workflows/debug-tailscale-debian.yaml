@@ -129,7 +129,9 @@ jobs:
           sudo -u runner bash -c "cat /home/runner/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>/home/runner/.bashrc"
 
           # Set a useful hostname:
-          sudo Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "debian.github.test" || true
+          sudo hostname debian.github.test   # /etc/hostname is mounted into the container
+          # sudo Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "debian.github.test" || true
+
 
       # ###### Clone repositories ###########################################
       # NOTE: Clone your repositories here!
