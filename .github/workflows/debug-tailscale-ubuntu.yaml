@@ -79,15 +79,21 @@ jobs:
       - name: Install System-Tools and configure environment
         shell: bash
         run: |
+          # Clone repository of System-Tools:
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/system-tools
+          git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
+
+          # Install System-Tools' build dependencies:
           sudo apt-get update
           sudo apt install -y bash-completion build-essential cmake figlet gettext git joe sudo
 
+          # Build and install System-Tools:
           cd ~/src/system-tools
           ./autogen.sh
           sudo make install
 
+          # Configure System-Tools:
           sudo cp \
              ~/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
              ~/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
@@ -129,7 +135,6 @@ jobs:
           git clone https://dreibh@github.com/dreibh/socketapi
           git clone https://dreibh@github.com/dreibh/subnetcalc
           git clone https://dreibh@github.com/dreibh/tsctp
-          git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
       # ###### Pre-install some Linux packages ##############################
       - name: Install custom packages

@@ -101,6 +101,7 @@ jobs:
           # Clone repository of System-Tools:
           sudo -u runner mkdir -p /home/runner/src && cd /home/runner/src
           sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
+          sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
           # Install System-Tools' build dependencies:
           sudo apt-get update
@@ -150,7 +151,6 @@ jobs:
           sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
           sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
           sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
-          sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
       # ###### Install custom packages ######################################
       # NOTE: Install your build dependencies here!
