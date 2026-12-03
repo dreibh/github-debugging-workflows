@@ -171,11 +171,21 @@ jobs:
                developer/build/gnu-make \
                developer/gcc-14 \
                diagnostic/htop \
+               editor/joe \
                shell/gnu-getopt \
                text/gnu-gettext \
-               editor/joe \
+               pkg://openindiana.org/locale/de \
+               pkg://openindiana.org/locale/en \
+               pkg://openindiana.org/locale/nb \
                web/wget \
-               icu
+               icu \
+               || [ $? -eq 4 ]
+            cd "${HOME_DIR}/src"
+            sudo -u runner git clone https://dreibh@github.com/cmatsuoka/figlet.git
+            cd "${HOME_DIR}/src/figlet"
+            sudo -u runner sed -e 's%^prefix\t=.*$%prefix\t= /usr%' -i Makefile
+            sudo -u runner make CFLAGS="-Wall -DTLF_FONTS -include alloca.h"
+            make install
 
             # Build and install System-Tools:
             cd "${HOME_DIR}/src/system-tools"
@@ -196,18 +206,6 @@ jobs:
             [[ -r \"/usr/share/bash-completion/bash_completion\" ]] && . \"/usr/share/bash-completion/bash_completion\"
             INNER_EOF"
             sudo -u runner bash -c "cat '${HOME_DIR}/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc' >>'${HOME_DIR}/.bashrc'"
-
-            cat >>/etc/profile <<'EOF'
-            export LANG="C.UTF-8"
-            export LC_CTYPE="C.UTF-8"
-            for dir in /etc/profile.d /usr/local/etc/profile.d ; do
-                if [ -d "$dir" ]; then
-                    for script in "$dir"/*.sh; do
-                        [ -r "$script" ] && . "$script"
-                    done
-                fi
-            done
-            EOF
 
             # Set a useful hostname:
             Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "openindiana.github.test" || true
@@ -237,7 +235,6 @@ jobs:
                if [ -n "${TAILSCALE_IP6}" ]; then
                   echo " * ssh runner@${TAILSCALE_IP6}"
                fi
-               echo " * ssh -p 2222 runner@${TAILSCALE_IP4}"
                echo "SSH key fingerprints:"
                keyNumber=1
                for key in $(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" 2>/dev/null | sort) ; do
