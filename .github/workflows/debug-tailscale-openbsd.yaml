@@ -50,13 +50,16 @@ jobs:
           release: "8"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
+            set -eu
+
             # ###### Prepare environment ####################################
             export PATH="/usr/local/bin:/usr/local/sbin:/sbin:/usr/sbin:/bin:/usr/bin:$PATH"
             pkg_add -I bash curl git sudo-- tailscale
 
           run: |
-            # ###### Connect runner to your Tailnet #########################
             set -eu
+
+            # ###### Connect runner to your Tailnet #########################
             export PATH="/usr/local/bin:/usr/local/sbin:/sbin:/usr/sbin:/bin:/usr/bin:$PATH"
 
             # Start Tailscale daemon and connect inside OpenBSD:

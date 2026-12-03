@@ -108,10 +108,14 @@ jobs:
       - name: Prepare vcpkg
         shell: powershell
         run: |
-          # Add vcpkg DLLs and gettext CLI tools to persistent machine PATH:
           $vcpkgBin   = "C:\vcpkg\installed\x64-windows\bin"
           $vcpkgTools = "C:\vcpkg\installed\x64-windows\tools\gettext\bin"
-          [Environment]::SetEnvironmentVariable("PATH", "$env:PATH;$vcpkgBin;$vcpkgTools", "Machine")
+
+          $machinePath = [Environment]::GetEnvironmentVariable("PATH", "Machine")
+          [Environment]::SetEnvironmentVariable("PATH", "$machinePath;$vcpkgBin;$vcpkgTools", "Machine")
+
+          # Add paths to PATH for all subsequent workflow steps:
+          "$vcpkgBin", "$vcpkgTools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       # ###### Prepare Scoop ################################################
       - name: Prepare Scoop
@@ -127,6 +131,8 @@ jobs:
       # ###### Install System-Tools and configure environment ###############
       - name: Install System-Tools and configure environment
         run: |
+          set -eu
+
           # ====== Clone repository of System-Tools =========================
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/system-tools
@@ -160,13 +166,29 @@ jobs:
              ~/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
              /etc/system-info.d/
 
+          # Process scripts in /etc/profile.d/:
+          # This also includes Bash completion initialisation!
+          cat >>~/.bashrc <<'EOF'
+
+          # ====== Source files in custom */etc/profile.d/ ============================
+          for profileFile in /etc/profile.d/*.sh ; do
+          [ -r "$profileFile" ] && . "$profileFile"
+          done
+          EOF
+
           # Apply Bash configuration settings:
           cat ~/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>~/.bashrc
+
+          cat >~/.bash_profile <<'EOF'
+          [ -f $HOME/.bashrc ] && source $HOME/.bashrc
+          EOF
 
       # ###### Clone repositories ###########################################
       # NOTE: Clone your repositories here!
       - name: Clone repositories
         run: |
+          set -eu
+
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/bibtexconv
           # git clone https://dreibh@github.com/simula/dynmhs
@@ -185,29 +207,32 @@ jobs:
       # ###### Install custom packages ######################################
       # NOTE: Install your build dependencies here!
       - name: Install custom packages
-        shell: powershell
         run: |
+          set -eu
+
           # ====== Scoop package installations ==============================
           # scoop install exiftool ghostscript graphicsmagick pdf2svg gimp
 
           # ====== vcpkg package installations ==============================
-          $packages = @(
-             "libidn2:x64-windows",
+          packages=(
+             "libidn2:x64-windows"
              "libmaxminddb:x64-windows"
           )
-          vcpkg install $packages
+          vcpkg install "${packages[@]}"
 
           # ====== Python package installations =============================
           python -m pip install --upgrade pip
-          pip install distro psutil
+          python -m pip install distro psutil
 
-          python -m venv "$env:USERPROFILE\venv"
-          & "$env:USERPROFILE\venv\Scripts\Activate.ps1"
+          python -m venv ~/venv
+          . ~/venv/Scripts/activate
+          python -m pip install --upgrade pip
           pip install distro psutil
 
       # ###### Pause the runner for interactive SSH debugging ###############
       - name: Wait for SSH debugging
         run: |
+          set -eu
           while true ; do
              echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
              echo "Tailscale IPs: $(tailscale ip | xargs)"

@@ -86,8 +86,9 @@ jobs:
           nat: |
             "2222": "22"
           prepare: |
-            # ###### Prepare environment ####################################
             set -eu
+
+            # ###### Prepare environment ####################################
             pkg refresh --full
             pkg install --accept \
                shell/bash \
@@ -96,8 +97,9 @@ jobs:
                security/sudo
 
           run: |
-            # ###### Configure 'runner' user and SSH access #################
             set -eu
+
+            # ###### Configure 'runner' user and SSH access #################
 
             # Create 'runner' user if missing:
             if ! id runner >/dev/null 2>&1; then

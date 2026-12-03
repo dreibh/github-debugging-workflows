@@ -50,8 +50,9 @@ jobs:
           release: "11"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
-            # ###### Prepare environment ####################################
             set -eu
+
+            # ###### Prepare environment ####################################
             export PATH="/usr/pkg/bin:/usr/pkg/sbin:/sbin:/usr/sbin:$PATH"
             if ! command -v pkgin >/dev/null 2>&1; then
                /usr/sbin/pkg_add pkgin
@@ -68,8 +69,9 @@ jobs:
             pkgin -y install bash curl git sudo tailscale openssh mozilla-rootcerts
 
           run: |
-            # ###### Connect runner to your Tailnet #########################
             set -eu
+
+            # ###### Connect runner to your Tailnet #########################
             export PATH="/usr/pkg/bin:/usr/pkg/sbin:/sbin:/usr/sbin:$PATH"
 
             # Start Tailscale daemon and connect inside NetBSD:

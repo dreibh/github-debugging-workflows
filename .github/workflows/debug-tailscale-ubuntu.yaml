@@ -50,6 +50,8 @@ jobs:
       - name: Enable SSH
         shell: bash
         run: |
+          set -eu
+
           # Fetch public SSH keys for the GitHub user who launched this workflow:
           echo "Fetching SSH public keys for GitHub user: ${{ github.actor }}..."
           mkdir -p /home/runner/.ssh
@@ -79,6 +81,8 @@ jobs:
       - name: Install System-Tools and configure environment
         shell: bash
         run: |
+          set -eu
+
           # Clone repository of System-Tools:
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/system-tools
@@ -121,6 +125,8 @@ jobs:
       - name: Clone repositories
         shell: bash
         run: |
+          set -eu
+
           mkdir -p ~/src && cd ~/src
           git clone https://dreibh@github.com/dreibh/bibtexconv
           git clone https://dreibh@github.com/simula/dynmhs
@@ -140,6 +146,8 @@ jobs:
       - name: Install custom packages
         shell: bash
         run: |
+          set -eu
+
           sudo apt install -y libmaxminddb-dev
 
           sudo apt install -y libbz2-dev libsctp-dev ghostscript graphicsmagick pdf2svg
@@ -172,6 +180,7 @@ jobs:
       - name: Wait for interactive debugging
         shell: bash
         run: |
+          set -eu
           while true ; do
              echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
              echo "Tailscale IPs: $(tailscale ip | xargs)"
