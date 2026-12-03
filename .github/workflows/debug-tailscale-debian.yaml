@@ -94,7 +94,40 @@ jobs:
           done
           echo "==========================================================================="
 
+      # ###### Install System-Tools and configure environment ###############
+      - name: Install System-Tools and configure environment
+        shell: bash
+        run: |
+          sudo -u runner mkdir -p /home/runner/src && cd /home/runner/src
+          sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
+          sudo apt-get update
+          sudo apt install -y bash-completion build-essential cmake figlet gettext git joe sudo
+
+          cd /home/runner/src/system-tools
+          ./autogen.sh
+          sudo make install
+
+          sudo cp \
+             /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
+             /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
+             /etc/system-info.d/
+
+          # Load ~/.bashrc by default:
+          sudo -u runner bash -c "cat >>/home/runner/.bash_profile <<'EOF'
+          [ -f \$HOME/.bashrc ] && source \$HOME/.bashrc
+          EOF"
+
+          # Enable Bash shell completions:
+          sudo -u runner bash -c "cat >>/home/runner/.bashrc <<'EOF'
+          [[ -r \"/usr/share/bash-completion/bash_completion\" ]] && . \"/usr/share/bash-completion/bash_completion\"
+          EOF"
+          sudo -u runner bash -c "cat /home/runner/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>/home/runner/.bashrc"
+
+          # Set a useful hostname:
+          sudo Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "debian.github.test" || true
+
       # ###### Clone repositories ###########################################
+      # NOTE: Clone your repositories here!
       - name: Clone repositories
         shell: bash
         run: |
@@ -111,16 +144,14 @@ jobs:
           sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
           sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
           sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
-          sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
           sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
           sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-      # ###### Pre-install some Linux packages ##############################
+      # ###### Install custom packages ######################################
+      # NOTE: Install your build dependencies here!
       - name: Install custom packages
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt install -y bash-completion build-essential cmake figlet gettext git joe sudo
 
           sudo apt install -y libmaxminddb-dev
 
@@ -152,33 +183,6 @@ jobs:
             . /home/runner/venv/bin/activate
             pip install distro psutil
           '
-
-      # ###### Install System-Tools and configure environment ###############
-      - name: Install System-Tools and configure environment
-        shell: bash
-        run: |
-          cd /home/runner/src/system-tools
-          ./autogen.sh
-          sudo make install
-
-          sudo cp \
-             /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
-             /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
-             /etc/system-info.d/
-
-          # Load ~/.bashrc by default:
-          sudo -u runner bash -c "cat >>/home/runner/.bash_profile <<'EOF'
-          [ -f \$HOME/.bashrc ] && source \$HOME/.bashrc
-          EOF"
-
-          # Enable Bash shell completions:
-          sudo -u runner bash -c "cat >>/home/runner/.bashrc <<'EOF'
-          [[ -r \"/usr/share/bash-completion/bash_completion\" ]] && . \"/usr/share/bash-completion/bash_completion\"
-          EOF"
-          sudo -u runner bash -c "cat /home/runner/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>/home/runner/.bashrc"
-
-          # Set a useful hostname:
-          sudo Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "debian.github.test" || true
 
       # ###### Pause the runner for interactive SSH debugging ###############
       - name: Wait for interactive debugging

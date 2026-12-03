@@ -54,16 +54,17 @@ jobs:
             pkg install -y bash curl git sudo tailscale
 
           run: |
+            # ###### Connect runner to your Tailnet #########################
             set -euo pipefail
 
-            # 1. Start Tailscale daemon and connect inside FreeBSD
+            # Start Tailscale daemon and connect inside FreeBSD:
             sysrc tailscaled_enable="YES"
             service tailscaled start
 
             TS_HOSTNAME="${REPO_NAME}-freebsd"
             tailscale up --authkey="${TAILSCALE_AUTHKEY}" --hostname="${TS_HOSTNAME}"
 
-            # 2. Create 'runner' user
+            # Create 'runner' user:
             if ! pw user show runner >/dev/null 2>&1; then
                pw useradd runner -m -s /usr/local/bin/bash -g wheel
                echo "runner ALL=(ALL) NOPASSWD:ALL" >> /usr/local/etc/sudoers
@@ -71,7 +72,8 @@ jobs:
             HOME_DIR="$(pw user show runner | cut -d: -f9)"
             [ -z "${HOME_DIR}" ] && HOME_DIR="/home/runner"
 
-            # 3. Setup SSH keys for the GitHub user
+            # ###### Enable SSH daemon ######################################
+            # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p "${HOME_DIR}/.ssh"
             curl -sL "https://github.com/${GITHUB_ACTOR}.keys" >>"${HOME_DIR}/.ssh/authorized_keys"
@@ -79,7 +81,7 @@ jobs:
             chmod 600 "${HOME_DIR}/.ssh/authorized_keys"
             chown -R runner:wheel "${HOME_DIR}"
 
-            # 4. Enable and start SSH service
+            # Enable and start SSH service:
             sysrc sshd_enable="YES"
             service sshd restart || /usr/sbin/sshd
             echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
@@ -96,36 +98,27 @@ jobs:
             done
             echo "==========================================================================="
 
-            # 5. Clone repositories:
+            # ###### Install System-Tools and configure environment #########
+
+            # Clone repository of System-Tools:
             mkdir -p "${HOME_DIR}/src"
             chown -R runner:wheel "${HOME_DIR}/src"
             cd "${HOME_DIR}/src"
-            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
-            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
-            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
-            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
-            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
-            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
-            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
-            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
-            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
-            sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-            # 6. Install System-Tools & Environment Settings:
+            # Install System-Tools' build dependencies:
             pkg install -y bash cmake figlet getopt gettext gcc git gmake joe sudo wget
+
+            # Build and install System-Tools:
             cd "${HOME_DIR}/src/system-tools"
             sudo -u runner ./autogen.sh
             make install
 
+            # Configure System-Tools:
             mkdir -p /usr/local/etc/system-info.d/
             cp "${HOME_DIR}/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname" \
                "${HOME_DIR}/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet" \
-               /usr/local/etc/system-info.d/ || true
+               /usr/local/etc/system-info.d
 
             sudo -u runner bash -c "cat >>"${HOME_DIR}/.bash_profile" <<'INNER_EOF'
             [ -f \$HOME/.bashrc ] && source \$HOME/.bashrc
@@ -144,13 +137,36 @@ jobs:
             fi
             EOF
 
-            # 7. Set a useful hostname:
+            # Set a useful hostname:
             Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "freebsd.github.test" || true
 
-            # 8. Pre-install FreeBSD packages:
+            # ###### Clone repositories #####################################
+            # NOTE: Clone your repositories here!
+
+            mkdir -p "${HOME_DIR}/src"
+            chown -R runner:wheel "${HOME_DIR}/src"
+            cd "${HOME_DIR}/src"
+            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
+            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
+            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
+            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
+            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
+            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
+            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
+            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
+            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
+            sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
+
+            # ###### Install custom packages ######################################
+            # NOTE: Install your build dependencies here!
+
             pkg install -y libidn2 libmaxminddb
 
-            pkg install -y ghostscript10 GraphicsMagick pdf2svg
+            pkg install -y ghostscript10 GraphicsMagick pdf2svg p5-PDF-API2 qpdf
 
             pkg install -y bison flex curl openssl
 
@@ -171,13 +187,13 @@ jobs:
 
             pkg install -y python314
 
-            sudo -u runner bash -c '
-              python3.14 -m venv "${HOME_DIR}/venv"
-              . "${HOME_DIR}/venv/bin/activate"
+            sudo -u runner bash -c "
+              python3.14 -m venv \"${HOME_DIR}/venv\"
+              . \"${HOME_DIR}/venv/bin/activate\"
               pip install distro psutil
-            '
+            "
 
-            # 9. Pause and keep alive for interactive SSH debugging:
+            # ###### Pause the runner for interactive SSH debugging #########
             while true ; do
                echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
                echo "Tailscale IPs: $(tailscale ip | xargs)"
