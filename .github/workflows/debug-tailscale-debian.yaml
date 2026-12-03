@@ -98,15 +98,20 @@ jobs:
       - name: Install System-Tools and configure environment
         shell: bash
         run: |
+          # Clone repository of System-Tools:
           sudo -u runner mkdir -p /home/runner/src && cd /home/runner/src
           sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
+
+          # Install System-Tools' build dependencies:
           sudo apt-get update
           sudo apt install -y bash-completion build-essential cmake figlet gettext git joe sudo
 
+          # Build and install System-Tools:
           cd /home/runner/src/system-tools
           ./autogen.sh
           sudo make install
 
+          # Configure System-Tools:
           sudo cp \
              /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
              /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
