@@ -95,6 +95,7 @@ jobs:
             fi
 
             # ###### Enable SSH daemon ######################################
+
             # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p /home/runner/.ssh
@@ -103,9 +104,10 @@ jobs:
             chmod 600 /home/runner/.ssh/authorized_keys
             chown -R runner:wheel /home/runner
 
-            # 4. Enable and start SSH service:
+            # Enable and start SSH service:
             echo 'sshd=YES' >> /etc/rc.conf
             service sshd restart || /usr/sbin/sshd
+
             echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
             echo "Tailscale IPs: $(tailscale ip | xargs)"
             echo "Connect via SSH using:"

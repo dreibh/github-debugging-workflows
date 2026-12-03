@@ -74,6 +74,7 @@ jobs:
             [ -z "${HOME_DIR}" ] && HOME_DIR="/home/runner"
 
             # ###### Enable SSH daemon ######################################
+
             # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p "${HOME_DIR}/.ssh"
@@ -85,6 +86,7 @@ jobs:
             # Enable and start SSH service:
             sysrc sshd_enable="YES"
             service sshd restart || /usr/sbin/sshd
+
             echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
             echo "Tailscale IPs: $(tailscale ip | xargs)"
             echo "Connect via SSH using:"

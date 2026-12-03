@@ -50,14 +50,16 @@ jobs:
           release: "8"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
+            # ###### Prepare environment ####################################
             export PATH="/usr/local/bin:/usr/local/sbin:/sbin:/usr/sbin:/bin:/usr/bin:$PATH"
             pkg_add -I bash curl git sudo-- tailscale
 
           run: |
+            # ###### Connect runner to your Tailnet #########################
             set -eu
             export PATH="/usr/local/bin:/usr/local/sbin:/sbin:/usr/sbin:/bin:/usr/bin:$PATH"
 
-            # 1. Enable and start tailscaled:
+            # Start Tailscale daemon and connect inside OpenBSD:
             rcctl enable tailscaled
             rcctl start tailscaled
             sleep 3
@@ -65,7 +67,7 @@ jobs:
             TS_HOSTNAME="${REPO_NAME}-openbsd"
             tailscale up --authkey="${TAILSCALE_AUTHKEY}" --hostname="${TS_HOSTNAME}"
 
-            # 2. Create 'runner' user:
+            # Create 'runner' user:
             if ! id runner >/dev/null 2>&1; then
                if [ -d /home/runner ]; then
                   useradd -d /home/runner -s /usr/local/bin/bash -G wheel runner
@@ -75,7 +77,9 @@ jobs:
                echo "runner ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
             fi
 
-            # 3. Setup SSH keys for the GitHub user:
+            # ###### Enable SSH daemon ######################################
+
+            # Setup SSH keys for the GitHub user:
             echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p /home/runner/.ssh
             curl -sL "https://github.com/${GITHUB_ACTOR}.keys" >> /home/runner/.ssh/authorized_keys
@@ -83,9 +87,10 @@ jobs:
             chmod 600 /home/runner/.ssh/authorized_keys
             chown -R runner:wheel /home/runner
 
-            # 4. Enable and start SSH service:
+            # Enable and start SSH service:
             rcctl enable sshd
             rcctl restart sshd
+
             echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
             echo "Tailscale IPs: $(tailscale ip | xargs)"
             echo "Connect via SSH using:"
@@ -100,32 +105,21 @@ jobs:
             done
             echo "==========================================================================="
 
-            # 5. Clone repositories
-            mkdir -p /home/runner/src
-            chown -R runner:wheel /home/runner/src
-            cd /home/runner/src
-            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
-            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
-            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
-            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
-            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
-            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
-            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
-            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
-            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
+            # ###### Install System-Tools and configure environment #########
+
+            # Clone repository of System-Tools:
             sudo -u runner git clone https://dreibh@github.com/dreibh/system-tools
-            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
             sudo -u runner git clone https://dreibh@github.com/simula/nornet-vmimage-builder-scripts.git vmimage-builder-scripts
 
-            # 6. Install System-Tools & Environment Settings:
-            pkg_add -I cmake figlet gettext-runtime gettext-tools git gnugetopt gmake joe pwgen sudo wget
+            # Install System-Tools' build and runtime dependencies:
+            pkg_add -I cmake figlet gettext-runtime gettext-tools git gnugetopt gmake htop joe pwgen sudo wget
+
+            # Build and install System-Tools:
             cd /home/runner/src/system-tools
             sudo -u runner ./autogen.sh
             make install
 
+            # Configure System-Tools:
             mkdir -p /usr/local/etc/system-info.d/
             cp /home/runner/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
                /home/runner/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
@@ -161,10 +155,32 @@ jobs:
             fi
             EOF
 
-            # 7. Set a useful hostname:
+            # Set a useful hostname:
             Reset-Machine-ID --yes-to-all-i-am-really-sure -MSK -H "openbsd.github.test" || true
 
-            # 8. Pre-install OpenBSD packages via pkg_add:
+            # ###### Clone repositories #####################################
+            # NOTE: Clone your repositories here!
+
+            mkdir -p /home/runner/src
+            chown -R runner:wheel /home/runner/src
+            cd /home/runner/src
+            sudo -u runner git clone https://dreibh@github.com/dreibh/bibtexconv
+            sudo -u runner git clone https://dreibh@github.com/simula/dynmhs
+            sudo -u runner git clone https://dreibh@github.com/dreibh/fractgen
+            sudo -u runner git clone https://dreibh@github.com/dreibh/hipercontracer
+            sudo -u runner git clone https://dreibh@github.com/dreibh/netperfmeter
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rserpooldemo
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rsplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/rtpaudio
+            sudo -u runner git clone https://dreibh@github.com/dreibh/sctplib
+            sudo -u runner git clone https://dreibh@github.com/dreibh/slideshow
+            sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
+            sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
+            sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
+
+            # ###### Install custom packages ######################################
+            # NOTE: Install your build dependencies here!
+
             pkg_add libidn2 libmaxminddb
 
             pkg_add ghostscript-- GraphicsMagick mupdf--
@@ -193,7 +209,7 @@ jobs:
             . /home/runner/venv/bin/activate
             pip install distro psutil
 
-            # 9. Pause and keep alive for interactive SSH debugging:
+            # ###### Pause the runner for interactive SSH debugging #########
             while true ; do
                echo "====== Access at $(date +"%Y-%m-%d %H:%M:%S %z") ================================"
                echo "Tailscale IPs: $(tailscale ip | xargs)"
