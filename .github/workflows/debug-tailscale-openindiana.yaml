@@ -227,7 +227,29 @@ jobs:
             # ###### Install custom packages ######################################
             # NOTE: Install your build dependencies here!
 
-            # TBD!
+            pkg install libidn2
+
+            pkg install ghostscript gnu-gs-fonts-std gnu-gs-fonts-other dejavu graphicsmagick inkscape
+
+            pkg install bison flex curl openssl-3
+
+            pkg install developer/boost
+            pkg install mariadb-114/library libpqxx
+
+            pkg install qt6
+
+            pkg install gimp library/python/pygobject-3 library/desktop/gobject/gobject-introspection
+            # Needs manual installation of Noto fonts!
+
+            pkg install gnutls-3 system/mozilla-nss
+
+            pkg install pulseaudio
+
+            pkg install runtime/python-314
+            pkg set-mediator -V 3.14 python3
+            python3.14 -m venv ~/venv
+            . ~/venv/bin/activate
+            pip install distro psutil
 
             # ###### Pause the runner for interactive SSH debugging #########
             while true ; do
