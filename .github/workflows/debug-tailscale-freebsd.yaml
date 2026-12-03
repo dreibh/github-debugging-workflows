@@ -55,8 +55,9 @@ jobs:
             pkg install -y bash curl git sudo tailscale
 
           run: |
-            # ###### Connect runner to your Tailnet #########################
             set -euo pipefail
+
+            # ###### Connect runner to your Tailnet #########################
 
             # Start Tailscale daemon and connect inside FreeBSD:
             sysrc tailscaled_enable="YES"

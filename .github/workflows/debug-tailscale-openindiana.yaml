@@ -109,6 +109,8 @@ jobs:
             else
                usermod -s /usr/bin/bash runner || true
             fi
+            HOME_DIR="$(getent passwd runner | cut -d: -f6)"
+            [ -z "${HOME_DIR}" ] && HOME_DIR="/home/runner"
 
             # CRITICAL on Solaris/illumos: useradd leaves the account locked (*LK*),
             # which causes sshd and PAM to drop public-key logins immediately.
@@ -121,22 +123,16 @@ jobs:
             fi
 
             # ###### Enable SSH daemon ######################################
-            echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
-            HOME_DIR="$(getent passwd runner | cut -d: -f6)"
-            [ -z "${HOME_DIR}" ] && HOME_DIR="/home/runner"
 
+            # Setup SSH keys for the GitHub user:
+            echo "Fetching SSH public keys for GitHub user: ${GITHUB_ACTOR}..."
             mkdir -p "${HOME_DIR}/.ssh"
             curl -fsSL "https://github.com/${GITHUB_ACTOR}.keys" > "${HOME_DIR}/.ssh/authorized_keys"
-            echo "" >> "${HOME_DIR}/.ssh/authorized_keys"
-
-            # Enforce StrictModes permissions on home directory hierarchy:
-            chmod 755 /home 2>/dev/null || true
-            chmod 755 "${HOME_DIR}"
             chmod 700 "${HOME_DIR}/.ssh"
             chmod 600 "${HOME_DIR}/.ssh/authorized_keys"
             chown -R runner:staff "${HOME_DIR}"
 
-            # Ensure SSH service is online and refreshed:
+            # Enable and start SSH service:
             svcadm enable svc:/network/ssh:default || true
             svcadm refresh svc:/network/ssh:default || true
             svcs -xv svc:/network/ssh:default
@@ -225,6 +221,11 @@ jobs:
             sudo -u runner git clone https://dreibh@github.com/dreibh/socketapi
             sudo -u runner git clone https://dreibh@github.com/dreibh/subnetcalc
             sudo -u runner git clone https://dreibh@github.com/dreibh/tsctp
+
+            # ###### Install custom packages ######################################
+            # NOTE: Install your build dependencies here!
+
+            # TBD!
 
             # ###### Pause the runner for interactive SSH debugging #########
             while true ; do

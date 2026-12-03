@@ -65,12 +65,7 @@ jobs:
       - name: Enable SSH
         shell: powershell
         run: |
-          # Start the standard SSH service:
-          Get-WindowsCapability -Online | Where-Object Name -like 'OpenSSH.Server*' | Add-WindowsCapability -Online -ErrorAction SilentlyContinue
-          Set-Service -Name sshd -StartupType Automatic
-          Start-Service -Name sshd
-
-          # Fetch public SSH keys for the GitHub user who launched this workflow:
+          # Setup SSH keys for the GitHub user:
           $githubUser = "${{ github.actor }}"
           Write-Host "Fetching SSH public keys for GitHub user: $githubUser..."
           $pubKeys = Invoke-RestMethod -Uri "https://github.com/$githubUser.keys"
@@ -79,6 +74,11 @@ jobs:
           $authKeysPath = "$env:ProgramData\ssh\administrators_authorized_keys"
           $pubKeys | Out-File -FilePath $authKeysPath -Encoding ascii
           icacls.exe $authKeysPath /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+
+          # Start the standard SSH service:
+          Get-WindowsCapability -Online | Where-Object Name -like 'OpenSSH.Server*' | Add-WindowsCapability -Online -ErrorAction SilentlyContinue
+          Set-Service -Name sshd -StartupType Automatic
+          Start-Service -Name sshd
 
           # Set shell to Bash:
           New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" `
@@ -149,11 +149,11 @@ jobs:
           # TBD!
 
           # ====== Configure System-Tools ===================================
-          mkdir -p /usr/local/etc/system-info.d/
+          mkdir -p /etc/system-info.d/
           cp \
              ~/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
              ~/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
-             /usr/local/etc/system-info.d/ || true
+             /etc/system-info.d/ || true
 
           # Apply Bash configuration settings:
           cat ~/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>~/.bashrc || true
