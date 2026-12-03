@@ -113,7 +113,8 @@ jobs:
                developer/gcc-14 \
                text/gnu-gettext \
                editor/joe \
-               web/wget
+               web/wget \
+               icu
 
             # Build and install System-Tools:
             cd /home/runner/src/system-tools

@@ -47,7 +47,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           REPO_NAME: ${{ github.event.repository.name }}
         with:
-          release: "11.1"
+          release: "11"
           envs: "TAILSCALE_AUTHKEY GITHUB_ACTOR REPO_NAME"
           prepare: |
             # ###### Prepare environment ####################################
