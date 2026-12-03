@@ -136,8 +136,8 @@ jobs:
           scoop install cmake make wget figlet gettext
 
           # Add missing shims for gettext and ngettext runtime executables:
-          scoop shim add gettext "$env:USERPROFILE\scoop\apps\gettext\current\bin\gettext.exe"
-          scoop shim add ngettext "$env:USERPROFILE\scoop\apps\gettext\current\bin\ngettext.exe"
+          scoop shim add gettext "$(cygpath -w "$HOME/scoop/apps/gettext/current/bin/gettext.exe")"
+          scoop shim add ngettext "$(cygpath -w "$HOME/scoop/apps/gettext/current/bin/ngettext.exe")"
 
           vcpkg install "getopt:x64-windows" "gettext[core,nls,runtime-tools,tools]:x64-windows"
 
@@ -146,17 +146,22 @@ jobs:
 
           # ====== Build and install System-Tools ===========================
           cd ~/src/system-tools
-          # TBD!
+          cmake . \
+             -DCMAKE_TOOLCHAIN_FILE="$(cygpath -m "${VCPKG_INSTALLATION_ROOT:-C:/vcpkg}")/scripts/buildsystems/vcpkg.cmake" \
+             -DCMAKE_INSTALL_PREFIX=/usr \
+             -DCMAKE_INSTALL_SYSCONFDIR=/etc
+          cmake --build . --config Debug
+          cmake --install . --config Debug
 
           # ====== Configure System-Tools ===================================
           mkdir -p /etc/system-info.d/
           cp \
              ~/src/vmimage-builder-scripts/files/11-system-info.files/01-hostname \
              ~/src/vmimage-builder-scripts/files/80-simulamet.files/02-simulamet \
-             /etc/system-info.d/ || true
+             /etc/system-info.d/
 
           # Apply Bash configuration settings:
-          cat ~/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>~/.bashrc || true
+          cat ~/src/vmimage-builder-scripts/files/05-user-settings.files/bashrc >>~/.bashrc
 
       # ###### Clone repositories ###########################################
       # NOTE: Clone your repositories here!
