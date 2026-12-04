@@ -143,16 +143,13 @@ jobs:
             echo "Tailscale IPs: ${TAILSCALE_IP4} ${TAILSCALE_IP6}"
             echo "Connect via SSH using:"
             echo " * ssh runner@${TAILSCALE_IP4}"
-            if [ -n "${TAILSCALE_IP6}" ]; then
-               echo " * ssh runner@${TAILSCALE_IP6}"
-            fi
-            echo " * ssh -p 2222 runner@${TAILSCALE_IP4}"
+            echo " * ssh runner@${TAILSCALE_IP6}"
             echo "SSH key fingerprints:"
             keyNumber=1
             for key in $(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" 2>/dev/null | sort) ; do
-              echo -n " * #${keyNumber}: "
-              ssh-keygen -lf "${key}" | sed -e "s/^\([0-9]*\) \([^ ]*\) \(.*\) (\(.*\))$/\2 (\4 \1)/g"
-              keyNumber=$((keyNumber+1))
+               printf ' * #%d: ' "${keyNumber}"
+               ssh-keygen -lf "${key}" | sed -e "s/^\([0-9]*\) \([^ ]*\) \(.*\) (\(.*\))$/\2 (\4 \1)/g"
+               keyNumber=$((keyNumber+1))
             done
             echo "==========================================================================="
 
@@ -252,15 +249,13 @@ jobs:
                echo "Tailscale IPs: ${TAILSCALE_IP4} ${TAILSCALE_IP6}"
                echo "Connect via SSH using:"
                echo " * ssh runner@${TAILSCALE_IP4}"
-               if [ -n "${TAILSCALE_IP6}" ]; then
-                  echo " * ssh runner@${TAILSCALE_IP6}"
-               fi
+               echo " * ssh runner@${TAILSCALE_IP6}"
                echo "SSH key fingerprints:"
                keyNumber=1
                for key in $(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" 2>/dev/null | sort) ; do
-                 echo -n " * #${keyNumber}: "
-                 ssh-keygen -lf "${key}" | sed -e "s/^\([0-9]*\) \([^ ]*\) \(.*\) (\(.*\))$/\2 (\4 \1)/g"
-                 keyNumber=$((keyNumber+1))
+                  printf ' * #%d: ' "${keyNumber}"
+                  ssh-keygen -lf "${key}" | sed -e "s/^\([0-9]*\) \([^ ]*\) \(.*\) (\(.*\))$/\2 (\4 \1)/g"
+                  keyNumber=$((keyNumber+1))
                done
                echo "==========================================================================="
                sleep 300
