@@ -1,0 +1,5 @@
+#!/bin/sh
+(
+   gh run list -L 65536 -s failure   --json databaseId
+   gh run list -L 65536 -s cancelled --json databaseId
+) | jq .[].databaseId | xargs -r -n1 gh run delete
