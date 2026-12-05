@@ -29,6 +29,8 @@
 
 name: MacOS Debugging Workflow via Tailscale
 on: [ workflow_dispatch ]   # Workflow is triggered manually
+permissions:
+  contents: read
 
 jobs:
   # #########################################################################
