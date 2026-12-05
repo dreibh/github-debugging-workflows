@@ -211,12 +211,22 @@ jobs:
           set -eu
 
           # ====== Scoop package installations ==============================
-          # scoop install exiftool ghostscript graphicsmagick pdf2svg gimp
+          scoop install ghostscript graphicsmagick pdf2svg qpdf
+
+          scoop install exiftool gimp
+
+          # ====== Pacman package installations =============================
+          /c/msys64/usr/bin/pacman -Sy --noconfirm bison flex
 
           # ====== vcpkg package installations ==============================
           packages=(
              "libidn2:x64-windows"
              "libmaxminddb:x64-windows"
+
+             "bzip2:x64-windows"
+             "liblzma:x64-windows"
+             "zlib:x64-windows"
+             "zstd:x64-windows"
           )
           vcpkg install "${packages[@]}"
 
