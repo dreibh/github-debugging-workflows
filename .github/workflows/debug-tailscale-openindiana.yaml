@@ -170,6 +170,7 @@ jobs:
                diagnostic/htop \
                editor/joe \
                shell/gnu-getopt \
+               text/file \
                text/gnu-gettext \
                pkg://openindiana.org/locale/de \
                pkg://openindiana.org/locale/en \
@@ -229,7 +230,7 @@ jobs:
             packages=(
                libidn2
                ghostscript gnu-gs-fonts-std gnu-gs-fonts-other dejavu graphicsmagick inkscape
-               bison flex curl openssl-3
+               bison flex curl libxml openssl-3
                developer/boost
                mariadb-114/library libpqxx
                qt6

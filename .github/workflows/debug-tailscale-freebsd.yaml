@@ -174,7 +174,7 @@ jobs:
 
             pkg install -y ghostscript10 GraphicsMagick pdf2svg p5-PDF-API2 qpdf
 
-            pkg install -y bison flex curl openssl
+            pkg install -y bison flex curl libxml2 openssl
 
             pkg install -y boost-libs zstd
 
