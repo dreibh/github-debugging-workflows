@@ -193,7 +193,7 @@ jobs:
 
             pkg_add ghostscript-- GraphicsMagick mupdf--
 
-            pkg_add bison curl libxml2 "$(pkg_info -z "openssl->=4")"
+            pkg_add bison curl libxml2 "$(pkg_info -z "openssl->=4")" zip
 
             pkg_add libinotify boost libinotify
             pkg_add mariadb-client libpqxx

@@ -207,7 +207,7 @@ jobs:
 
             pkgin -y install ghostscript GraphicsMagick pdf2svg qpdf p5-PDF-API2
 
-            pkgin -y install bison flex curl libxml2 openssl
+            pkgin -y install bison flex curl libxml2 openssl zip
 
             pkgin -y install libinotify boost
             pkgin -y install mariadb-client libpqxx mongo-c-driver

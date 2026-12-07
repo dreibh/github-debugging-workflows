@@ -1,5 +1,14 @@
 #!/bin/sh
-(
-   gh run list -L 65536 -s failure   --json databaseId
-   gh run list -L 65536 -s cancelled --json databaseId
-) | jq .[].databaseId | xargs -r -n1 gh run delete
+DAYS="${1:-30}"
+
+gh run list -L 65536 --json databaseId,conclusion,createdAt |
+   jq --argjson days "$DAYS" '
+      ((now - ($days * 86400)) | strftime("%Y-%m-%dT%H:%M:%SZ")) as $cutoff |
+      .[] |
+      select(
+         .conclusion == "failure" or
+         .conclusion == "cancelled" or
+         (.conclusion == "success" and .createdAt < $cutoff)
+      ) |
+      .databaseId
+   ' | xargs -r -n1 gh run delete
