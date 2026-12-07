@@ -154,6 +154,7 @@ jobs:
 
           # ====== Build and install System-Tools ===========================
           cd ~/src/system-tools
+          git checkout dreibh/c++   # FIXME! Temporary only!
           cmake . \
              -DCMAKE_TOOLCHAIN_FILE="$(cygpath -m "${VCPKG_INSTALLATION_ROOT:-C:/vcpkg}")/scripts/buildsystems/vcpkg.cmake" \
              -DCMAKE_INSTALL_PREFIX=/usr \
