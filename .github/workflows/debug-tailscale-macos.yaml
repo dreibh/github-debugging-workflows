@@ -171,7 +171,8 @@ jobs:
           brew install -y ghostscript graphicsmagick pdf2svg qpdf cpanminus
           cpanm PDF::API2
 
-          brew install -y bison && brew link --force bison
+          brew install -y bison curl flex libxml2 poppler zip
+          brew link --force bison
 
           brew install -y boost
           brew install -y mariadb-connector-c libpqxx mongo-c-driver
