@@ -154,7 +154,7 @@ jobs:
 
           sudo apt install -y libbz2-dev libpdf-api2-perl libsctp-dev ghostscript graphicsmagick pdf2svg qpdf
 
-          sudo apt install -y bison flex libcurl4-openssl-dev libssl-dev libxml2-utils zip
+          sudo apt install -y bison flex libcurl4-openssl-dev libssl-dev libxml2-utils poppler-utils zip
 
           sudo apt install -y libboost-all-dev liblzma-dev
           sudo apt install -y libmariadb-dev libpqxx-dev libmongoc-dev libbson-dev
